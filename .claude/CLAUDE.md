@@ -62,7 +62,7 @@ Key infra commands:
 
 CI and dependency automation call the shared `neuroticsasquat-ch/workflows@v1` reusable workflows. Three workflows in `.github/workflows/`:
 
-- `ci.yml` — every PR and every push to main. Jobs: `python` (uv sync --locked, ruff, pyright, pytest on the `.python-version` interpreter), `image` (builds the image without pushing, asserts a non-root user, runs `.github/ci/smoke.sh`), `validate` (`tofu fmt`/`init -backend=false`/`validate` in `infra/`), the aggregate `ci` gate (the one required check), and, on push to main only after `ci` passes, `publish` (GHCR `latest` + `sha-<7>`).
+- `ci.yml` — every PR; on push to main the checks are skipped and only `ci` and `publish` run. Jobs: `python` (uv sync --locked, ruff, pyright, pytest on the `.python-version` interpreter), `image` (builds the image without pushing, asserts a non-root user, runs `.github/ci/smoke.sh`), `validate` (`tofu fmt`/`init -backend=false`/`validate` in `infra/`), the aggregate `ci` gate (the one required check), and, on push to main only after `ci` passes, `publish` (GHCR `latest` + `sha-<7>`).
 - `deploy.yml` — runs when the `ci` workflow completes successfully on a push to main (so `publish` has finished), or manually. Logs into Azure via OIDC, runs `tofu apply`, deploys `latest` image to App Service.
 - `dependencies.yml` — keeps `updates/dependencies` current with main, auto-merges Dependabot PRs into it, and promotes it to main in the Saturday window.
 

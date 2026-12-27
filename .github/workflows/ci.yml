@@ -1,5 +1,8 @@
 name: ci
 
+# The checks run on pull requests only: main takes changes through a PR with a green `ci`, so
+# running them again after the merge repeats it. A push to main runs `ci`, which passes on the
+# skipped jobs, then `publish`; deploy.yml waits for that run.
 on:
   pull_request:
   push:
@@ -16,16 +19,19 @@ permissions:
 jobs:
   # uv sync, ruff check, ruff format --check, pyright, pytest. Scope and options live in pyproject.toml.
   python:
+    if: github.event_name == 'pull_request'
     uses: neuroticsasquat-ch/workflows/.github/workflows/python.yml@v1
 
   # Builds the image without pushing, checks it doesn't run as root, runs .github/ci/smoke.sh.
   image:
+    if: github.event_name == 'pull_request'
     uses: neuroticsasquat-ch/workflows/.github/workflows/image-check.yml@v1
 
   # OpenTofu format, init and validate for infra/. -backend=false skips Azure auth; init still
   # enforces the lock file against the version constraints, which catches Dependabot bumping a
   # constraint without regenerating .terraform.lock.hcl.
   validate:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -51,8 +57,8 @@ jobs:
         with:
           needs: ${{ toJSON(needs) }}
 
-  # main → latest and sha-<7>, only after ci passed on that commit. deploy.yml then runs on this
-  # workflow's successful completion and deploys latest to App Service.
+  # main → latest and sha-<7>, only after `ci` passed (the checks ran on the PR). deploy.yml then
+  # runs on this workflow's successful completion and deploys latest to App Service.
   publish:
     if: ${{ !cancelled() && github.event_name == 'push' && needs.ci.result == 'success' }}
     needs: ci

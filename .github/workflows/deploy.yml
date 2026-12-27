@@ -1,7 +1,8 @@
 name: Deploy
 
-# Runs after the `ci` workflow completes on main. That run only concludes `success` when every
-# job passed, including `publish`, so the `latest` image deployed here has already been pushed.
+# Runs after the `ci` workflow completes on main. The checks are skipped there (they ran on the
+# PR), and the run only concludes `success` when `publish` passed, so the `latest` image deployed
+# here has already been pushed.
 # Kept as its own workflow rather than a job in ci.yml so the Azure OIDC grant (`id-token: write`)
 # and the Azure secrets never sit in a workflow that runs on every pull request.
 on:
