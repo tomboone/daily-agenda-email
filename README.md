@@ -291,7 +291,8 @@ CI, image publishing and dependency automation call the shared
 [`neuroticsasquat-ch/workflows`](https://github.com/neuroticsasquat-ch/workflows) reusable workflows
 (`@v1`).
 
-**CI** (`.github/workflows/ci.yml`) — triggers on every pull request and on push to `main`:
+**CI** (`.github/workflows/ci.yml`) — runs the checks (1–3) on every pull request, and only the
+last two steps on push to `main`:
 1. Lint, format check, type check and tests on the Python in `.python-version` (which matches the
    Dockerfile's `FROM`)
 2. Builds the image without pushing, checks it runs as a non-root user, and runs `.github/ci/smoke.sh`
